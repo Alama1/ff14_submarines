@@ -336,6 +336,7 @@
     "completed": "Terminée",
     "waitingNote": "En attente de confirmation par l'atelier — la paye ne compte qu'après confirmation.",
     "completeTip": "Vous avez livré les matériaux — marquez cette réservation comme terminée",
+    "completeTradeWarning": "Ne terminez votre panier qu'APRÈS avoir ÉCHANGÉ les matériaux avec @Alamai ! Une complétion trop tôt libère la réservation — quelqu'un d'autre pourrait réclamer vos matériaux.",
     "markCompleted": "Marquer comme terminée",
     "cancelTip": "Abandonner cette réservation — les matériaux retournent sur la liste de courses",
     "cancelClaim": "Annuler la réservation",
@@ -344,13 +345,12 @@
     "sub": "Vous ne voyez pas (ou avez supprimé par erreur) la mauvaise réservation ? Envoyez-moi un DM et je vous enverrai votre code :3",
     "codePlaceholder": "ex. : CLM-7K9P-A2BC-DEF3",
     "track": "Suivre la réservation",
-    "recentLabel": "Vos réservations récentes :",
     "loadingText": "Vérification du registre des réservations…",
     "notFound": "Aucune réservation trouvée avec le code « {{code}} ». Vérifiez le code et réessayez.",
     "lookupFailed": "Échec de la recherche de la réservation. Réessayez.",
     "actionFailed": "L'action a échoué. Réessayez.",
     "emptyTitle": "Aucune réservation chargée",
-    "emptySub": "Soumettez une réservation via « Réserver des crafts » ci-dessus pour recevoir un code, puis suivez-la ici. Vos codes récents sont mémorisés sur cet appareil."
+    "emptySub": "Tout ce que vous réclamez atterrit dans un seul panier, affiché ici — les nouveaux objets s'y ajoutent jusqu'à sa complétion. Avec un code de confiance, le panier se synchronise sur tous vos navigateurs."
   },
   "about": {
     "title": "À propos de l'atelier",

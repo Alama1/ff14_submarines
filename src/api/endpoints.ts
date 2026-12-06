@@ -152,6 +152,19 @@ export function completeClaim(code: string): Promise<ApiCraftClaim> {
   return apiPost<ApiCraftClaim>(`/inventory/claims/${normalized}/complete`, {});
 }
 
+/**
+ * The crafter's one open basket: trusted codes resolve it server-side (the same
+ * basket on every browser), everyone else via their remembered basket code.
+ */
+export function fetchBasket(accessCode?: string, claimCode?: string): Promise<ApiCraftClaim | null> {
+  const q = new URLSearchParams();
+  if (accessCode) q.set('accessCode', accessCode);
+  if (claimCode) q.set('claimCode', claimCode);
+  return apiGet<{ claim: ApiCraftClaim | null }>(`/inventory/claims/basket?${q}`).then(
+    (r) => r.claim ?? null
+  );
+}
+
 // ─── Prices ───────────────────────────────────────────────────────────────────
 
 export async function fetchPrices(bypassCache = false): Promise<ApiPriceEntry[]> {

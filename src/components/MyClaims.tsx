@@ -8,26 +8,22 @@ import {
   CheckCircle,
   Copy,
   Hammer,
-  History,
   RefreshCw,
   Search,
-  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
 import {
   cancelClaim,
   completeClaim,
+  fetchBasket,
   lookupClaim,
 } from '../api/endpoints';
 import { ApiError } from '../api/client';
 import type { ApiCraftClaim, CraftClaimStatus } from '../api/types';
 import { formatNumber } from '../utils/format';
-import {
-  addRecentClaimCode,
-  getRecentClaimCodes,
-  removeRecentClaimCode,
-} from '../utils/orderCodes';
+import { getBasketClaimCode, setBasketClaimCode } from '../utils/orderCodes';
+import { getTrustedAccessCode } from '../utils/trustedAccess';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import './MyClaims.css';
 
@@ -227,7 +223,6 @@ export default function MyClaims({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [recentCodes, setRecentCodes] = useState<string[]>(getRecentClaimCodes);
 
   const lookupSeq = useRef(0);
 
@@ -240,8 +235,6 @@ export default function MyClaims({
     try {
       const result = await lookupClaim(code);
       setClaim(result);
-      addRecentClaimCode(code);
-      setRecentCodes(getRecentClaimCodes());
     } catch (e: unknown) {
       setClaim(null);
       setError(
@@ -254,7 +247,6 @@ export default function MyClaims({
     } finally {
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
   // Auto-lookup when arriving from a freshly submitted claim.
@@ -265,19 +257,41 @@ export default function MyClaims({
     handleLookup(initialCode);
   }, [initialCode, handleLookup]);
 
-  const handleRemoveRecent = (code: string) => {
-    removeRecentClaimCode(code);
-    setRecentCodes(getRecentClaimCodes());
-  };
+  // The crafting basket: one open claim per crafter. A trusted access code
+  // resolves it server-side, so the same basket appears on every browser;
+  // without a code, this browser's remembered basket code is used.
+  const basketDone = useRef(false);
+  useEffect(() => {
+    if (initialCode || basketDone.current) return;
+    basketDone.current = true;
+    const accessCode = getTrustedAccessCode();
+    fetchBasket(accessCode ?? undefined, getBasketClaimCode() ?? undefined)
+      .then((basket) => {
+        if (basket) {
+          setClaim(basket);
+          setCodeInput(basket.claimCode);
+          setBasketClaimCode(basket.claimCode);
+        } else if (accessCode || getBasketClaimCode()) {
+          setBasketClaimCode(null); // basket was completed or cancelled elsewhere
+        }
+      })
+      .catch(() => {
+        /* offline — the manual lookup below still works */
+      });
+  }, [initialCode]);
 
   const handleAction = async (action: 'complete' | 'cancel') => {
     if (!claim) return;
+    // Crafters were completing before the trade, un-reserving materials for
+    // other people — make them confirm the trade happened first.
+    if (action === 'complete' && !window.confirm(t('claims.completeTradeWarning'))) return;
     setBusy(true);
     setError('');
     try {
       const updated =
         action === 'complete' ? await completeClaim(claim.claimCode) : await cancelClaim(claim.claimCode);
       setClaim(updated);
+      if (getBasketClaimCode() === updated.claimCode) setBasketClaimCode(null);
     } catch (e: unknown) {
       setError(
         e instanceof ApiError ? e.message : t('claims.actionFailed')
@@ -350,42 +364,6 @@ export default function MyClaims({
             {loading ? t('common.searching') : t('claims.track')}
           </button>
         </form>
-
-        {/* Recent codes */}
-        {recentCodes.length > 0 && (
-          <div className="my-recent">
-            <span className="my-recent-label">
-              <History size={11} /> {t('claims.recentLabel')}
-            </span>
-            <div className="my-recent-grid">
-              {recentCodes.slice(0, 4).map((code) => (
-                <span
-                  key={code}
-                  className={`my-recent-chip ${claim?.claimCode === code ? 'is-active' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="my-recent-code-btn"
-                    onClick={() => {
-                      setCodeInput(code);
-                      handleLookup(code);
-                    }}
-                  >
-                    {code}
-                  </button>
-                  <button
-                    type="button"
-                    className="my-recent-remove-btn"
-                    title={t('common.forgetTip')}
-                    onClick={() => handleRemoveRecent(code)}
-                  >
-                    <Trash2 size={11} />
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {error && (

@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatNumber } from '../utils/format';
-import { addRecentClaimCode } from '../utils/orderCodes';
+import { getBasketClaimCode, setBasketClaimCode } from '../utils/orderCodes';
 import { getTrustedAccessCode, getTrustedNickname } from '../utils/trustedAccess';
 import { submitClaim } from '../api/endpoints';
 import type { ApiCraftClaim, ApiCrafterDiscount } from '../api/types';
@@ -245,14 +245,16 @@ export default function ClaimCrafts({
     setError('');
     try {
       const accessCode = getTrustedAccessCode();
+      const basketCode = getBasketClaimCode();
       const claim = await submitClaim({
         nickname: nickname.trim(),
         items: entries.map((e) => ({ materialId: e.id, quantity: e.qty })),
         ...(accessCode ? { accessCode } : {}),
+        ...(basketCode ? { claimCode: basketCode } : {}),
       });
-      // Register the claim the moment it exists — "My claims" must show it
-      // even if the user never clicks "View My Claims".
-      addRecentClaimCode(claim.claimCode);
+      // One basket: the server appends to the crafter's open claim (or starts a
+      // new one if it was completed/cancelled) and returns it.
+      setBasketClaimCode(claim.claimCode);
       setSubmitted(claim);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('claim.submitFailed'));

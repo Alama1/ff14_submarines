@@ -284,13 +284,14 @@ function BuildQueue({ orders }: { orders: InProgressOrder[] }) {
   const grouped = useMemo(() => {
     const map = new Map<
       string,
-      { partName: string; partType: string; totalQty: number; readyStock: number }
+      { partName: string; partType: string; totalQty: number; readyStock: number; delivered: number }
     >();
     for (const order of orders) {
       for (const item of order.items) {
         const existing = map.get(item.partName);
         if (existing) {
           existing.totalQty += item.quantity;
+          existing.delivered += item.deliveredQuantity ?? 0;
           // Stock is the part's total ready count (same value on every order
           // item referencing the part) — never sum it, take the max.
           existing.readyStock = Math.max(existing.readyStock, item.stock);
@@ -300,20 +301,23 @@ function BuildQueue({ orders }: { orders: InProgressOrder[] }) {
             partType: item.partType ?? 'Materials',
             totalQty: item.quantity,
             readyStock: item.stock,
+            delivered: item.deliveredQuantity ?? 0,
           });
         }
       }
     }
     const grouped: Record<
       string,
-      { partName: string; totalQty: number; readyStock: number }[]
+      { partName: string; totalQty: number; crafted: number }[]
     > = {};
     for (const entry of map.values()) {
       if (!grouped[entry.partType]) grouped[entry.partType] = [];
       grouped[entry.partType].push({
         partName: entry.partName,
         totalQty: entry.totalQty,
-        readyStock: entry.readyStock,
+        // Delivered parts already left the retainers — count them as crafted,
+        // otherwise a partial delivery drops the progress back to 0.
+        crafted: entry.readyStock + entry.delivered,
       });
     }
     for (const type of Object.keys(grouped)) {
@@ -417,14 +421,14 @@ function BuildQueue({ orders }: { orders: InProgressOrder[] }) {
                       </span>
                       <span
                         className={`op-queue-crafted ${
-                          item.readyStock >= item.totalQty ? 'is-complete' : ''
+                          item.crafted >= item.totalQty ? 'is-complete' : ''
                         }`}
                         title={t('queue.craftedTip', {
-                          ready: formatNumber(item.readyStock),
+                          ready: formatNumber(item.crafted),
                           total: formatNumber(item.totalQty),
                         })}
                       >
-                        {formatNumber(item.readyStock)}
+                        {formatNumber(item.crafted)}
                       </span>
                     </span>
                   </div>

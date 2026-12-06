@@ -336,6 +336,7 @@
     "completed": "Abgeschlossen",
     "waitingNote": "Wartet auf die Bestätigung der Werkstatt — die Vergütung zählt erst nach der Bestätigung.",
     "completeTip": "Du hast die Materialien geliefert — markiere diese Claim als abgeschlossen",
+    "completeTradeWarning": "Markiere deinen Korb erst als abgeschlossen, NACHDEM du die Materialien mit @Alamai getauscht hast! Ein vorzeitiger Abschluss gibt die Reservierung frei — sonst kann jemand anderes deine Materialien übernehmen.",
     "markCompleted": "Als abgeschlossen markieren",
     "cancelTip": "Claim abgeben — die Materialien zurück auf die Einkaufsliste",
     "cancelClaim": "Claim stornieren",
@@ -344,13 +345,12 @@
     "sub": "Claim nicht sichtbar oder versehentlich die falsche gelöscht? Schreib mir eine DM, ich schicke dir deinen Code :3",
     "codePlaceholder": "z. B. CLM-7K9P-A2BC-DEF3",
     "track": "Claim verfolgen",
-    "recentLabel": "Deine letzten Claims:",
     "loadingText": "Claim-Buch wird geprüft…",
     "notFound": "Keine Claim mit Code \"{{code}}\" gefunden. Prüfe den Code und versuche es erneut.",
     "lookupFailed": "Die Claim konnte nicht gefunden werden. Bitte erneut versuchen.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Bitte erneut versuchen.",
     "emptyTitle": "Noch keine Claim geladen",
-    "emptySub": "Sende oben eine Claim über „Crafts übernehmen\", um einen Code zu erhalten, und verfolge sie hier. Deine letzten Codes werden auf diesem Gerät gespeichert."
+    "emptySub": "Alles, was du übernimmst, landet in einem Korb — er erscheint hier, neue Nachschübe werden hinzugefügt, bis er abgeschlossen ist. Mit einem Vertrauens-Code synchronisiert sich der Korb über deine Browser."
   },
   "about": {
     "title": "Über die Werkstatt",

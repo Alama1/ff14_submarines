@@ -336,6 +336,7 @@
     "completed": "Completed",
     "waitingNote": "Waiting for the workshop to confirm this claim — the payout counts only after confirmation.",
     "completeTip": "You delivered the materials — mark this claim as completed",
+    "completeTradeWarning": "Only complete your basket AFTER you have TRADED the materials to @Alamai! Completing early releases the reservation — someone else could claim your materials.",
     "markCompleted": "Mark as Completed",
     "cancelTip": "Give up this claim — the materials return to the shopping list",
     "cancelClaim": "Cancel Claim",
@@ -344,13 +345,12 @@
     "sub": "Can't see or accidentally deleted the wrong claim? DM me and I will send you your code :3",
     "codePlaceholder": "e.g. CLM-7K9P-A2BC-DEF3",
     "track": "Track Claim",
-    "recentLabel": "Your recent claims:",
     "loadingText": "Checking the claim ledger…",
     "notFound": "No claim found with code \"{{code}}\". Double-check the code and try again.",
     "lookupFailed": "Failed to look up the claim. Please try again.",
     "actionFailed": "The action failed. Please try again.",
     "emptyTitle": "No claim loaded yet",
-    "emptySub": "Submit a claim from \"Claim Some Crafts\" above to receive a code, then track it here. Your recent codes are remembered on this device."
+    "emptySub": "Everything you claim lands in one basket, shown here — new items are added until it is completed. With a trusted access code the basket syncs across your browsers."
   },
   "about": {
     "title": "About the Workshop",

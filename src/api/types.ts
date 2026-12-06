@@ -191,6 +191,8 @@ export interface CreateCraftClaimDto {
   items: Array<{ materialId: string; quantity: number }>;
   /** Trusted-crafter access code — a match makes the claim instantly confirmed. */
   accessCode?: string;
+  /** The crafter's open basket code — items are appended to it instead of starting a new claim. */
+  claimCode?: string;
 }
 
 // ─── Inventory service ────────────────────────────────────────────────────────
