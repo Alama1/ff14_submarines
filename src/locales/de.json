@@ -271,6 +271,8 @@
   "claim": {
     "title": "Crafts übernehmen / Vergütung berechnen",
     "minClaimNote": "Mindestabnahme für alle Ressourcen ist {{n}}",
+    "maxOutAll": "Alles maximieren",
+    "maxOutAllTip": "Alle Materialien auf einmal auf die maximal beantragbare Menge setzen",
     "sub": "Wähle, was du fertigen oder liefern willst, und sende eine Claim-Anfrage — die Werkstatt bestätigt, dann fertigst du und wirst bezahlt.",
     "hideTip": "Claim-Formular ausblenden",
     "searchPlaceholder": "Material eingeben — versuch „Kobalt\"…",
@@ -383,6 +385,9 @@
     "fulNote": "Wie lange vergangene Bestellungen von Erstellung bis Übergabe brauchten — bei {{n}} erfüllten Bestellungen.",
     "topTitle": "Meistgewünschte Teile",
     "topNote": "Rangliste nach insgesamt mit erfüllten Bestellungen gelieferten Einheiten.",
+    "recentTitle": "Kürzlich abgeschlossene Bestellungen",
+    "recentExpand": "Alle {{n}} anzeigen",
+    "recentCollapse": "Weniger anzeigen",
     "whyTitle": "Warum hier bestellen",
     "trust1Title": "Jede Bestellung erhält einen Code",
     "trust1Text": "Direkt nach der Bestellung bekommst du einen eindeutigen Code — verfolge ihn von der Bestätigung bis zur Lieferung im Reiter Bestellungen, jederzeit.",

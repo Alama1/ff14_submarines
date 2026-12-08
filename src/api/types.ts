@@ -267,10 +267,15 @@ export interface ApiAboutStats {
     allTimeParts: number;
   };
   precrafts: {
-    marketWorth: number;
-    myWorth: number;
     worth: number;
   };
+  recentlyCompleted: Array<{
+    clientName: string;
+    items: Array<{ partName: string; quantity: number }>;
+    subtotal: number;
+    total: number;
+    fulfilledAt: string;
+  }>;
   fulfillmentTime: {
     orderCount: number;
     p25Ms: number;

@@ -17,6 +17,7 @@ import {
   Sparkles,
   Gem,
   Clock,
+  ChevronDown,
 } from 'lucide-react';
 import { fetchAboutStats } from '../api/endpoints';
 import { ApiAboutStats } from '../api/types';
@@ -51,6 +52,11 @@ function formatDuration(ms: number): string {
   if (d > 0) return m > 0 ? `${d}d ${h}h ${m}m` : `${d}d ${h}h`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
+}
+
+/** "5 Mar" — short form for the compact recent-orders rows. */
+function formatDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
 }
 
 function daysSince(iso: string | null): number | null {
@@ -89,6 +95,7 @@ export default function About() {
   const [stats, setStats] = useState<ApiAboutStats | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [recentOpen, setRecentOpen] = useState(false);
 
   const fetchData = useCallback(async (bypassCache = false) => {
     setLoading(true);
@@ -299,6 +306,67 @@ export default function About() {
                   </div>
                 ))}
                 <p className="ab-top-note">{t('about.topNote')}</p>
+              </div>
+            </section>
+          )}
+
+          {/* Recently completed orders */}
+          {(stats.recentlyCompleted?.length ?? 0) > 0 && (
+            <section className="ab-section">
+              <h3 className="ab-section-title">
+                <BadgeCheck size={16} /> {t('about.recentTitle')}
+              </h3>
+              <div className="ff-card ab-top-parts ab-recent">
+                <div className="ab-recent-grid">
+                  {(recentOpen ? stats.recentlyCompleted : stats.recentlyCompleted.slice(0, 3)).map(
+                    (o, i) => {
+                      const partsText = o.items
+                        .map((it) => `${itemName(it.partName)} ×${formatNumber(it.quantity)}`)
+                        .join(', ');
+                      // uniform 2x2 slot grid; anything beyond 4 parts collapses into a "+N" chip
+                      const overflow = o.items.length > 4 ? o.items.length - 3 : 0;
+                      const shown = overflow > 0 ? o.items.slice(0, 3) : o.items;
+                      return (
+                        <div key={`${o.fulfilledAt}-${i}`} className="ab-recent-card">
+                          <div className="ab-recent-head">
+                            <span className="ab-recent-name" title={o.clientName}>
+                              {o.clientName}
+                            </span>
+                            <span className="ab-recent-date">{formatDay(o.fulfilledAt)}</span>
+                          </div>
+                          <div className="ab-recent-parts" title={partsText}>
+                            {shown.map((it) => (
+                              <span key={it.partName} className="ab-part-chip">
+                                <span className="ab-part-chip-name">{itemName(it.partName)}</span>
+                                <span className="ab-part-chip-qty">×{formatNumber(it.quantity)}</span>
+                              </span>
+                            ))}
+                            {overflow > 0 && (
+                              <span className="ab-part-chip ab-part-chip-more">+{overflow}</span>
+                            )}
+                          </div>
+                          <span className="ab-recent-total">
+                            {o.subtotal > o.total && (
+                              <span className="ab-recent-strike">{formatNumber(o.subtotal)}</span>
+                            )}
+                            {formatNumber(o.total)}
+                            <span className="gil-coin ab-recent-coin">G</span>
+                          </span>
+                        </div>
+                      );
+                    },
+                  )}
+                </div>
+                {stats.recentlyCompleted.length > 3 && (
+                  <button
+                    type="button"
+                    className={`ab-recent-toggle ${recentOpen ? 'is-open' : ''}`}
+                    onClick={() => setRecentOpen((v) => !v)}
+                  >
+                    {recentOpen ? t('about.recentCollapse') : t('about.recentExpand', { n: stats.recentlyCompleted.length })}
+                    <ChevronDown size={13} />
+                  </button>
+                )}
               </div>
             </section>
           )}

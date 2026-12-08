@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Boxes,
   Check,
+  ChevronsUp,
   Hammer,
   Minus,
   Plus,
@@ -17,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatNumber } from '../utils/format';
+import { showToast } from '../utils/toast';
 import { getBasketClaimCode, setBasketClaimCode } from '../utils/orderCodes';
 import { getTrustedAccessCode, getTrustedNickname } from '../utils/trustedAccess';
 import { submitClaim } from '../api/endpoints';
@@ -188,12 +190,41 @@ export default function ClaimCrafts({
     );
   };
 
+  // Raw text of the qty input while focused — lets people delete digits and
+  // retype freely (e.g. 500 -> 1000) without the clamp snapping every keystroke.
+  const [qtyDraft, setQtyDraft] = useState<{ id: string; text: string } | null>(null);
+
+  /** Applies min/max limits once the crafter is done typing; nudges if it was bumped up. */
+  const commitQty = (id: string, anchor?: HTMLElement) => {
+    setQtyDraft(null);
+    const entry = entries.find((e) => e.id === id);
+    if (!entry) return;
+    if (entry.qty < MIN_CLAIM_QTY) {
+      showToast(t('claim.minClaimNote', { n: formatNumber(MIN_CLAIM_QTY) }), anchor);
+    }
+    const clamped = clampQty(id, entry.qty);
+    if (clamped !== entry.qty) {
+      setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, qty: clamped } : e)));
+    }
+  };
+
   const removeEntry = (id: string) => setEntries((prev) => prev.filter((e) => e.id !== id));
 
   /** Rounds every entry up to full stacks of 999 (e.g. 1200 -> 1998). */
   const roundUpToStacks = () => {
     setEntries((prev) =>
       prev.map((e) => ({ ...e, qty: Math.ceil(e.qty / STACK_SIZE) * STACK_SIZE }))
+    );
+  };
+
+  /** Same as hitting "claim max" on every entry at once (skips items with no open need). */
+  const maxOutAll = () => {
+    setEntries((prev) =>
+      prev.map((e) => {
+        const item = itemsById.get(e.id);
+        if (!item || item.remaining <= 0) return e;
+        return { ...e, qty: clampQty(e.id, maxClaimQty(item.remaining)) };
+      })
     );
   };
 
@@ -471,10 +502,18 @@ export default function ClaimCrafts({
                     <input
                       type="number"
                       className="mc-qty-input is-entry"
-                      min={MIN_CLAIM_QTY}
                       max={trusted || !Number.isFinite(cap) ? undefined : cap}
-                      value={entry.qty}
-                      onChange={(e) => setEntryQty(entry.id, parseInt(e.target.value, 10))}
+                      value={qtyDraft?.id === entry.id ? qtyDraft.text : entry.qty}
+                      onFocus={() => setQtyDraft({ id: entry.id, text: String(entry.qty) })}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setQtyDraft({ id: entry.id, text: raw });
+                        const n = parseInt(raw, 10);
+                        setEntries((prev) =>
+                          prev.map((x) => (x.id === entry.id ? { ...x, qty: Number.isFinite(n) ? n : 0 } : x))
+                        );
+                      }}
+                      onBlur={(e) => commitQty(entry.id, e.currentTarget)}
                       aria-label={t('claim.qtyAria', { name: itemName(item.name) })}
                     />
                     <button
@@ -644,6 +683,16 @@ export default function ClaimCrafts({
           >
             <Boxes size={14} />
             {t('claim.roundUp')}
+          </button>
+          <button
+            type="button"
+            className="ff-btn-secondary"
+            onClick={maxOutAll}
+            disabled={entries.length === 0 || submitting}
+            title={t('claim.maxOutAllTip')}
+          >
+            <ChevronsUp size={14} />
+            {t('claim.maxOutAll')}
           </button>
           <button
             type="button"

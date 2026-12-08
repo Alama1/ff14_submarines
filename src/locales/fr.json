@@ -271,6 +271,8 @@
   "claim": {
     "title": "Réserver / Calculer la paye",
     "minClaimNote": "La réservation minimale est de {{n}} pour toutes les ressources",
+    "maxOutAll": "Tout maximiser",
+    "maxOutAllTip": "Régler toutes les ressources sur le maximum réservable d'un coup",
     "sub": "Choisissez ce que vous fabriquerez ou livrerez et envoyez une réservation — l'atelier la confirme, puis vous fabriquez et êtes payé.",
     "hideTip": "Masquer le formulaire de réservation",
     "searchPlaceholder": "Saisissez un matériau — essayez « cobalt »…",
@@ -383,6 +385,9 @@
     "fulNote": "Temps écoulé entre la création et la remise pour {{n}} commandes réalisées.",
     "topTitle": "Composants les plus demandés",
     "topNote": "Classées par unités totales livrées avec les commandes réalisées.",
+    "recentTitle": "Commandes récemment terminées",
+    "recentExpand": "Afficher les {{n}}",
+    "recentCollapse": "Réduire",
     "whyTitle": "Pourquoi commander ici",
     "trust1Title": "Chaque commande a un code de suivi",
     "trust1Text": "Dès la commande passée, vous recevez un code unique — suivez sa progression de la confirmation à la livraison dans l'onglet Commandes, à tout moment.",
